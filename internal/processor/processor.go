@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 
@@ -11,23 +12,30 @@ import (
 )
 
 func ProcessorFile(file string) (models.Result, error){
-	data, err := os.ReadFile(file)
-	hash := sha256.Sum256(data)
-	
+
+	f, err  := os.Open(file)
+	if err != nil {
+		return models.Result{}, fmt.Errorf("can't open file: %w", err)
+	}
+	defer f.Close()
 
 	if err != nil {
 		return models.Result{}, fmt.Errorf("failed to read file: %w", err)
 	}
 
+	hash := sha256.New()
+	size, err := io.Copy(hash, f)
+
+ 	if err != nil {
+        return models.Result{}, fmt.Errorf("failed to process file: %w", err)
+    }
 	results :=  models.Result{
 		Name : filepath.Base(file),
-		Size: len(data),
-		SHA256: hex.EncodeToString(hash[:]),
-		Status: "done",
+		Size: size,
+		SHA256: hex.EncodeToString(hash.Sum(nil)),
+		Status: "success",
 	}
 
-	var files []models.Result
-	files = append(files, results)
 	return results, nil
 
 }
