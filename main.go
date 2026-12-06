@@ -7,9 +7,13 @@ import (
 )
 
 func main() {
-	content, err, size :=  processor.ProcessorFile("uploads/hello.txt")
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Println("SHA 256:", content, "| size: ", size)
+	for _, file := range "/uploads" {
+		
+		content, err, size, filename :=  processor.ProcessorFile(file)
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println("SHA 256:", content, "| size: ", size, "| file name: ", filename)
+	} 
+	
 }
