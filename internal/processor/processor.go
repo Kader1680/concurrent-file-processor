@@ -6,22 +6,28 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/Kader1680/concurrent-file-processor/internal/models"
 )
 
-func ProcessorFile(files []string) (string, error, int, string){
-	for _, file := range(files) {
-		fileName := filepath.Base(file)
-		data, err := os.ReadFile(file)
-		hash := sha256.Sum256(data)
-
-		if err != nil {
-			return "", fmt.Errorf("failed to read file: %w", err), 0, ""
-		}
-		
+func ProcessorFile(file string) (models.Result, error){
+	data, err := os.ReadFile(file)
+	hash := sha256.Sum256(data)
 	
-		return hex.EncodeToString(hash[:]), nil, len(data), fileName
+
+	if err != nil {
+		return models.Result{}, fmt.Errorf("failed to read file: %w", err)
 	}
 
+	results :=  models.Result{
+		Name : filepath.Base(file),
+		Size: len(data),
+		SHA256: hex.EncodeToString(hash[:]),
+		Status: "done",
+	}
 
-	
+	var files []models.Result
+	files = append(files, results)
+	return results, nil
+
 }

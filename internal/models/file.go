@@ -1,7 +1,7 @@
 package models
 type Result struct {
 	Name string
-	Size int64
+	Size int
 	SHA256  string
 	Status  string
 	  
