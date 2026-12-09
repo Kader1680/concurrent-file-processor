@@ -1,19 +1,30 @@
 package worker
 
 import (
-	"fmt"
-	"sync"
+    "log"
+    "sync"
+
+    "github.com/Kader1680/concurrent-file-processor/internal/models"
+    "github.com/Kader1680/concurrent-file-processor/internal/processor"
 )
 
-// id for indentify the worker
-// to recevier the file path
-//
-func Worker(id int, jobs <-chan string, wg *sync.WaitGroup){
+func Worker(
+    id int,
+    jobs <-chan string,
+    results chan<- models.Result,
+    wg *sync.WaitGroup,
+) {
+    defer wg.Done()
 
-	defer wg.Done()
-	for job := range jobs {
-		
-        fmt.Printf("Worker %d processing %s\n", id, job)
+    for job := range jobs {
+        log.Printf("Worker %d processing: %s", id, job)
 
+        result, err := processor.ProcessFile(job)
+        if err != nil {
+            log.Printf("Worker %d failed: %v", id, err)
+            continue
+        }
+
+        results <- result
     }
 }

@@ -1,23 +1,14 @@
 package main
 
 import (
-	"fmt"
-	"log"
-	"sync"
-	"time"
+    "fmt"
+    "log"
+    "time"
 
-	"github.com/Kader1680/concurrent-file-processor/internal/processor/directory"
+    "github.com/Kader1680/concurrent-file-processor/internal/processor/directory"
 )
 
 func main() {
-
-	// create both channel for the jobs send by the main and sen back by worker to the main 
-
-	jobs := make(chan string, 10)
-	result := make(chan string, 10)
-
-	var wg sync.WaitGroup
-	
     start := time.Now()
 
     results, err := directory.ProcessDirectory("uploads")
@@ -27,12 +18,16 @@ func main() {
 
     elapsed := time.Since(start)
 
+    fmt.Println("\nProcessed files:")
+    fmt.Println("--------------------")
+
     for _, result := range results {
         fmt.Printf(
-            "%s | %d bytes | %s\n",
+            "%s | %d bytes | %s | %s\n",
             result.Name,
             result.Size,
             result.SHA256,
+            result.Status,
         )
     }
 
